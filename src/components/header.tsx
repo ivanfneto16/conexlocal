@@ -14,7 +14,7 @@ export default function Header() {
           <div className="flex items-center">
             <Link href="/" className="flex items-center gap-2 text-xl font-headline font-bold">
               <Package className="h-7 w-7 text-primary" />
-              <span>Conexão Local</span>
+              <span>conexlocal</span>
             </Link>
           </div>
           <nav className="hidden md:flex items-center space-x-4">
