@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useCart } from '@/hooks/use-cart';
 import CartSheet from './cart-sheet';
 import { useState } from 'react';
+import { FirebaseClientProvider } from '@/firebase';
 
 export default function CartIcon() {
   const { cartCount } = useCart();
@@ -21,7 +22,9 @@ export default function CartIcon() {
         )}
         <span className="sr-only">Abrir carrinho de compras</span>
       </Button>
-      <CartSheet isOpen={isSheetOpen} onOpenChange={setSheetOpen} />
+      <FirebaseClientProvider>
+        <CartSheet isOpen={isSheetOpen} onOpenChange={setSheetOpen} />
+      </FirebaseClientProvider>
     </>
   );
 }

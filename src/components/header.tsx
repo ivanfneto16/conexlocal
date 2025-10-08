@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { Package } from 'lucide-react';
 import CartIcon from './cart-icon';
+import AuthButton from './auth-button';
+import {
+  FirebaseClientProvider
+} from '@/firebase';
 
 export default function Header() {
   return (
@@ -21,7 +25,10 @@ export default function Header() {
               Painel do Vendedor
             </Link>
           </nav>
-          <div className="flex items-center">
+          <div className="flex items-center gap-4">
+            <FirebaseClientProvider>
+                <AuthButton />
+            </FirebaseClientProvider>
             <CartIcon />
           </div>
         </div>
