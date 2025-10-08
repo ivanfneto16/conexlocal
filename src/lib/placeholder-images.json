@@ -3,37 +3,37 @@
     {
       "id": "prod_1",
       "description": "Handmade ceramic mug",
-      "imageUrl": "https://picsum.photos/seed/101/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1594312224731-352c3c027415?q=80&w=600&h=400&fit=crop",
       "imageHint": "ceramic mug"
     },
     {
       "id": "prod_2",
       "description": "Organic cotton t-shirt",
-      "imageUrl": "https://picsum.photos/seed/102/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?q=80&w=600&h=400&fit=crop",
       "imageHint": "cotton t-shirt"
     },
     {
       "id": "prod_3",
       "description": "Artisanal coffee beans",
-      "imageUrl": "https://picsum.photos/seed/103/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1511920183359-56c25503a4aa?q=80&w=600&h=400&fit=crop",
       "imageHint": "coffee beans"
     },
     {
       "id": "prod_4",
       "description": "Leather-bound journal",
-      "imageUrl": "https://picsum.photos/seed/104/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1516410659555-52e896c14e0c?q=80&w=600&h=400&fit=crop",
       "imageHint": "leather journal"
     },
     {
       "id": "prod_5",
       "description": "Scented soy candle",
-      "imageUrl": "https://picsum.photos/seed/105/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1614036943016-91b65b152373?q=80&w=600&h=400&fit=crop",
       "imageHint": "scented candle"
     },
     {
       "id": "prod_6",
       "description": "Gourmet chocolate bar",
-      "imageUrl": "https://picsum.photos/seed/106/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1600055882386-5d18b02a74ea?q=80&w=600&h=400&fit=crop",
       "imageHint": "chocolate bar"
     }
   ]
