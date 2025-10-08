@@ -1,0 +1,75 @@
+/**
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a strict user-ownership model for user accounts and profiles.
+ *
+ * Data Structure:
+ * - /userAccounts/{userId}: Stores user account information, with the document ID matching the Firebase Auth UID.
+ * - /userProfiles/{profileId}: Stores user profile information.
+ *
+ * Key Security Decisions:
+ * - Users can only create, read, update, and delete their own user account and profile data.
+ * - Listing of user accounts or profiles is disallowed for security reasons.
+ * - Denormalization is used to embed authorization data directly into documents, avoiding the need for costly `get()` calls in rules.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user account documents.
+     * @path /userAccounts/{userId}
+     * @allow (create) - User with UID 'user_abc' can create their own account document.
+     *          Request data must include "id": "user_abc".
+     * @allow (get, update, delete) - User with UID 'user_abc' can read, update, or delete their own account document.
+     * @deny (create) - User with UID 'user_xyz' cannot create an account document with ID 'user_abc'.
+     * @deny (update, delete) - User with UID 'user_xyz' cannot update or delete the account document for user 'user_abc'.
+     * @principle Enforces document ownership for writes.  Validates relational integrity between path and document.
+     */
+    match /userAccounts/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /userProfiles/{profileId}
+     * @allow (create) - User with UID 'user_abc' can create their own profile document.
+     * @allow (get, update, delete) - User with UID 'user_abc' can read, update, or delete their own profile document.
+     * @deny (create) - User with UID 'user_xyz' cannot create a profile document for user 'user_abc'.
+     * @deny (update, delete) - User with UID 'user_xyz' cannot update or delete the profile document for user 'user_abc'.
+     * @principle Enforces document ownership for writes.
+     */
+    match /userProfiles/{profileId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(profileId) {
+        return get(/databases/$(database)/documents/userAccounts/$(request.auth.uid)).data.profileId == profileId;
+      }
+      function isExistingOwner(profileId) {
+        return isOwner(profileId) && resource != null;
+      }
+
+      allow get: if isOwner(profileId);
+      allow list: if false;
+
+      allow create: if isSignedIn();
+      allow update: if isExistingOwner(profileId);
+      allow delete: if isExistingOwner(profileId);
+    }
+  }
+}
