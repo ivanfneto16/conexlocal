@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "prod_1",
+      "description": "Handmade ceramic mug",
+      "imageUrl": "https://picsum.photos/seed/101/600/400",
+      "imageHint": "ceramic mug"
+    },
+    {
+      "id": "prod_2",
+      "description": "Organic cotton t-shirt",
+      "imageUrl": "https://picsum.photos/seed/102/600/400",
+      "imageHint": "cotton t-shirt"
+    },
+    {
+      "id": "prod_3",
+      "description": "Artisanal coffee beans",
+      "imageUrl": "https://picsum.photos/seed/103/600/400",
+      "imageHint": "coffee beans"
+    },
+    {
+      "id": "prod_4",
+      "description": "Leather-bound journal",
+      "imageUrl": "https://picsum.photos/seed/104/600/400",
+      "imageHint": "leather journal"
+    },
+    {
+      "id": "prod_5",
+      "description": "Scented soy candle",
+      "imageUrl": "https://picsum.photos/seed/105/600/400",
+      "imageHint": "scented candle"
+    },
+    {
+      "id": "prod_6",
+      "description": "Gourmet chocolate bar",
+      "imageUrl": "https://picsum.photos/seed/106/600/400",
+      "imageHint": "chocolate bar"
+    }
+  ]
 }
