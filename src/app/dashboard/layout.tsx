@@ -35,7 +35,7 @@ export default function DashboardLayout({
           <SidebarHeader>
              <Link href="/" className="flex items-center gap-2 text-xl font-headline font-bold text-sidebar-foreground">
                 <Package className="h-7 w-7 text-primary" />
-                <span>Eixo Local</span>
+                <span>Conexão Local</span>
             </Link>
           </SidebarHeader>
           <SidebarContent>

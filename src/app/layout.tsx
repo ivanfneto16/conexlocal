@@ -8,7 +8,7 @@ import { FirebaseClientProvider } from '@/firebase';
 
 
 export const metadata: Metadata = {
-  title: 'Eixo Local',
+  title: 'Conexão Local',
   description: 'Uma loja virtual para fortalecer o comércio local.',
 };
 
