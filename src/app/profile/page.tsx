@@ -10,11 +10,12 @@ import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { signOut } from 'firebase/auth';
-import { User, Edit3, MapPin, BookOpen, ShoppingBag, Phone } from 'lucide-react';
+import { User, Edit3, MapPin, BookOpen, ShoppingBag, Phone, Trash2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { orders } from '@/lib/data';
 import OrderStatusBadge from '@/components/order-status-badge';
 import ProfileEditForm from '@/components/profile-edit-form';
+import DeleteProfileDialog from '@/components/delete-profile-dialog';
 
 type UserAccount = {
   id: string;
@@ -38,6 +39,7 @@ export default function ProfilePage() {
   const firestore = useFirestore();
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -88,6 +90,13 @@ export default function ProfilePage() {
   const userOrders = orders.filter(order => order.customerName.includes(userAccount?.firstName || ''));
 
   return (
+    <>
+    <DeleteProfileDialog
+      isOpen={isDeleteDialogOpen}
+      onOpenChange={setIsDeleteDialogOpen}
+      userAccountId={userAccount?.id}
+      profileId={userAccount?.profileId}
+    />
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <Card className="w-full max-w-4xl mx-auto">
         <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -115,6 +124,10 @@ export default function ProfilePage() {
                 </Button>
                 <Button onClick={handleLogout} variant="ghost">
                     Sair
+                </Button>
+                 <Button onClick={() => setIsDeleteDialogOpen(true)} variant="destructive" size="icon">
+                    <Trash2 className="h-4 w-4" />
+                    <span className="sr-only">Excluir Perfil</span>
                 </Button>
             </div>
         </CardHeader>
@@ -186,5 +199,6 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 }
