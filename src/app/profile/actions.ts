@@ -5,7 +5,6 @@ import { revalidatePath } from 'next/cache';
 import { doc } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { getAuth } from 'firebase/auth';
 
 const profileUpdateSchema = z.object({
   profileId: z.string().min(1),
@@ -15,7 +14,6 @@ const profileUpdateSchema = z.object({
   bio: z.string().max(200, "A biografia não pode exceder 200 caracteres.").optional(),
   location: z.string().max(50, "A localização não pode exceder 50 caracteres.").optional(),
   phone: z.string().max(20, "O telefone não pode exceder 20 caracteres.").optional(),
-  profilePicture: z.string().optional(),
 });
 
 
@@ -28,7 +26,6 @@ export async function updateUserProfile(prevState: any, formData: FormData) {
     bio: formData.get('bio'),
     location: formData.get('location'),
     phone: formData.get('phone'),
-    profilePicture: formData.get('profilePicture'),
   });
 
   if (!validatedFields.success) {
@@ -38,7 +35,7 @@ export async function updateUserProfile(prevState: any, formData: FormData) {
     };
   }
 
-  const { profileId, userAccountId, firstName, lastName, bio, location, phone, profilePicture } = validatedFields.data;
+  const { profileId, userAccountId, firstName, lastName, bio, location, phone } = validatedFields.data;
 
   try {
     const { firestore } = initializeFirebase();
@@ -53,16 +50,12 @@ export async function updateUserProfile(prevState: any, formData: FormData) {
     
     // Update userProfile
     const userProfileRef = doc(firestore, 'userProfiles', profileId);
-    const userProfileData: { bio: string; location: string; phone: string; profilePictureUrl?: string } = {
+    const userProfileData: { bio: string; location: string; phone: string; } = {
       bio: bio || '',
       location: location || '',
       phone: phone || '',
     };
     
-    if (profilePicture) {
-        userProfileData.profilePictureUrl = profilePicture;
-    }
-
     updateDocumentNonBlocking(userProfileRef, userProfileData);
 
     revalidatePath('/profile');

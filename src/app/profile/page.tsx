@@ -10,7 +10,7 @@ import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { signOut } from 'firebase/auth';
-import { User, Edit3, MapPin, BookOpen, ShoppingBag, Phone } from 'lucide-react';
+import { User, Edit3, MapPin, BookOpen, Phone } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { orders } from '@/lib/data';
 import OrderStatusBadge from '@/components/order-status-badge';
@@ -89,104 +89,93 @@ export default function ProfilePage() {
 
   return (
     <>
-    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <Card className="w-full max-w-4xl mx-auto">
-        <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex items-center gap-4">
-                <Avatar className="h-24 w-24 border-2 border-primary">
-                    <AvatarImage src={userProfile?.profilePictureUrl || user.photoURL || undefined} />
-                    <AvatarFallback className="text-4xl">
-                        {userAccount?.firstName?.charAt(0)}
-                        {userAccount?.lastName?.charAt(0)}
-                    </AvatarFallback>
-                </Avatar>
-                <div>
-                    <CardTitle className="text-3xl font-headline">
-                        {userAccount?.firstName} {userAccount?.lastName}
-                    </CardTitle>
-                    <CardDescription>
-                        {userAccount?.email}
-                    </CardDescription>
-                </div>
-            </div>
-            <div className="flex gap-2 self-start md:self-center">
-                <Button onClick={() => setIsEditing(!isEditing)} variant={isEditing ? "default" : "outline"}>
-                    <Edit3 className="mr-2 h-4 w-4" />
-                    {isEditing ? 'Visualizar Perfil' : 'Editar Perfil'}
-                </Button>
-                <Button onClick={handleLogout} variant="ghost">
-                    Sair
-                </Button>
-            </div>
-        </CardHeader>
-        <CardContent>
-            {isEditing ? (
-                <ProfileEditForm 
-                    userAccount={userAccount} 
-                    userProfile={userProfile} 
-                    onSuccess={() => setIsEditing(false)}
-                />
-            ) : (
-                <div className="space-y-8">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                         <div className="flex items-start gap-4">
-                            <User className="h-6 w-6 text-muted-foreground mt-1" />
-                            <div>
-                                <h3 className="font-semibold">Nome Completo</h3>
-                                <p className="text-muted-foreground">{userAccount?.firstName} {userAccount?.lastName}</p>
-                            </div>
-                        </div>
-                         <div className="flex items-start gap-4">
-                            <MapPin className="h-6 w-6 text-muted-foreground mt-1" />
-                            <div>
-                                <h3 className="font-semibold">Localização</h3>
-                                <p className="text-muted-foreground">{userProfile?.location || 'Não informado'}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-4">
-                            <Phone className="h-6 w-6 text-muted-foreground mt-1" />
-                            <div>
-                                <h3 className="font-semibold">Telefone</h3>
-                                <p className="text-muted-foreground">{userProfile?.phone || 'Não informado'}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-4 col-span-full">
-                            <BookOpen className="h-6 w-6 text-muted-foreground mt-1" />
-                            <div>
-                                <h3 className="font-semibold">Sobre</h3>
-                                <p className="text-muted-foreground max-w-prose">{userProfile?.bio || 'Nenhuma biografia adicionada.'}</p>
-                            </div>
-                        </div>
-                    </div>
-                    <Separator />
-                    <div>
-                        <h3 className="text-xl font-headline font-semibold mb-4 flex items-center gap-2">
-                           <ShoppingBag className="h-5 w-5" /> Histórico de Pedidos
-                        </h3>
-                        {userOrders.length > 0 ? (
-                             <div className="space-y-4">
-                                {userOrders.map(order => (
-                                    <div key={order.id} className="border rounded-lg p-4 flex justify-between items-center">
-                                        <div>
-                                            <p className="font-semibold">Pedido #{order.id}</p>
-                                            <p className="text-sm text-muted-foreground">
-                                                Data: {new Date(order.date).toLocaleDateString('pt-BR')}
-                                            </p>
-                                        </div>
-                                         <p className="font-medium">R$ {order.total.toFixed(2)}</p>
-                                        <OrderStatusBadge status={order.status} />
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <p className="text-muted-foreground">Você ainda não fez nenhum pedido.</p>
-                        )}
-                    </div>
-                </div>
-            )}
-        </CardContent>
-      </Card>
-    </div>
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <Card className="w-full max-w-4xl mx-auto">
+          <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-4">
+              <div className="flex items-center gap-6">
+                  <Avatar className="h-28 w-28 border-4 border-primary">
+                      <AvatarImage src={userProfile?.profilePictureUrl || user.photoURL || undefined} />
+                      <AvatarFallback className="text-4xl">
+                          {userAccount?.firstName?.charAt(0)}
+                          {userAccount?.lastName?.charAt(0)}
+                      </AvatarFallback>
+                  </Avatar>
+                  <div>
+                      <CardTitle className="text-3xl font-headline">
+                          {userAccount?.firstName} {userAccount?.lastName}
+                      </CardTitle>
+                      <CardDescription className="flex items-center gap-2 mt-2">
+                          <Phone className="h-4 w-4" />
+                          {userProfile?.phone || 'Telefone não informado'}
+                      </CardDescription>
+                       <CardDescription className="flex items-center gap-2 mt-1">
+                          {userAccount?.email}
+                      </CardDescription>
+                  </div>
+              </div>
+              <div className="flex gap-2 self-start md:self-center">
+                  <Button onClick={() => setIsEditing(true)}>
+                      <Edit3 className="mr-2 h-4 w-4" />
+                      Editar Perfil
+                  </Button>
+                  <Button onClick={handleLogout} variant="ghost">
+                      Sair
+                  </Button>
+              </div>
+          </CardHeader>
+          <CardContent className="pt-6">
+              <div className="space-y-8">
+                  <div className="space-y-4">
+                       <h3 className="font-semibold text-lg flex items-center gap-2">
+                          <BookOpen className="h-5 w-5 text-primary" />
+                          Sobre
+                      </h3>
+                      <p className="text-muted-foreground max-w-prose">{userProfile?.bio || 'Nenhuma biografia adicionada.'}</p>
+                  </div>
+                   <div className="space-y-4">
+                       <h3 className="font-semibold text-lg flex items-center gap-2">
+                          <MapPin className="h-5 w-5 text-primary" />
+                          Localização
+                      </h3>
+                      <p className="text-muted-foreground">{userProfile?.location || 'Não informado'}</p>
+                  </div>
+
+                  <Separator />
+
+                  <div>
+                      <h3 className="text-xl font-headline font-semibold mb-4 flex items-center gap-2">
+                         <ShoppingBag className="h-5 w-5" /> Histórico de Pedidos
+                      </h3>
+                      {userOrders.length > 0 ? (
+                           <div className="space-y-4">
+                              {userOrders.map(order => (
+                                  <div key={order.id} className="border rounded-lg p-4 flex justify-between items-center">
+                                      <div>
+                                          <p className="font-semibold">Pedido #{order.id}</p>
+                                          <p className="text-sm text-muted-foreground">
+                                              Data: {new Date(order.date).toLocaleDateString('pt-BR')}
+                                          </p>
+                                      </div>
+                                       <p className="font-medium">R$ {order.total.toFixed(2)}</p>
+                                      <OrderStatusBadge status={order.status} />
+                                  </div>
+                              ))}
+                          </div>
+                      ) : (
+                          <p className="text-muted-foreground">Você ainda não fez nenhum pedido.</p>
+                      )}
+                  </div>
+              </div>
+          </CardContent>
+        </Card>
+      </div>
+      {isEditing && (
+        <ProfileEditForm 
+            userAccount={userAccount} 
+            userProfile={userProfile} 
+            onClose={() => setIsEditing(false)}
+        />
+      )}
     </>
   );
 }
