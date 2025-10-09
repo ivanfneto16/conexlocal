@@ -15,6 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { CreditCard, QrCode } from 'lucide-react';
 
 const addressSchema = z.object({
   street: z.string().min(3, "Rua é obrigatória."),
@@ -27,11 +29,23 @@ const checkoutFormSchema = z.object({
   name: z.string().min(3, "Nome completo é obrigatório."),
   email: z.string().email("Email inválido."),
   address: addressSchema,
-  cardNumber: z.string().min(19, "Número do cartão inválido.").max(19, "Número do cartão inválido."),
-  cardExpiry: z.string().min(5, "Data de validade inválida.").max(5, "Data de validade inválida."),
-  cardCVC: z.string().min(3, "CVC inválido.").max(4, "CVC inválido."),
+  paymentMethod: z.enum(['credit', 'pix']),
+  cardNumber: z.string().optional(),
+  cardExpiry: z.string().optional(),
+  cardCVC: z.string().optional(),
   discountCode: z.string().optional(),
+}).refine(data => {
+    if (data.paymentMethod === 'credit') {
+        return data.cardNumber && data.cardNumber.length === 19 &&
+               data.cardExpiry && data.cardExpiry.length === 5 &&
+               data.cardCVC && data.cardCVC.length >= 3 && data.cardCVC.length <= 4;
+    }
+    return true;
+}, {
+    message: "Detalhes do cartão de crédito são obrigatórios.",
+    path: ["cardNumber"], // You can choose which field to attach the error to
 });
+
 
 type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
 
@@ -47,6 +61,7 @@ function SubmitButton() {
 export default function CheckoutForm() {
   const { cartItems, cartTotal, clearCart } = useCart();
   const [discount, setDiscount] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<'credit' | 'pix'>('credit');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -54,6 +69,7 @@ export default function CheckoutForm() {
     resolver: zodResolver(checkoutFormSchema),
     defaultValues: {
       name: '', email: '', address: { street: '', city: '', state: '', zip: '' },
+      paymentMethod: 'credit',
       cardNumber: '', cardExpiry: '', cardCVC: '', discountCode: ''
     },
   });
@@ -133,23 +149,57 @@ export default function CheckoutForm() {
         {/* Payment Information */}
         <div className="space-y-4">
           <h3 className="text-xl font-semibold font-headline">Pagamento (Simulação)</h3>
-          <div className="space-y-2">
-            <Label htmlFor="cardNumber">Número do Cartão</Label>
-            <Input id="cardNumber" placeholder="0000 0000 0000 0000" {...form.register('cardNumber')} />
-             {form.formState.errors.cardNumber && <p className="text-sm text-destructive">{form.formState.errors.cardNumber.message}</p>}
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="cardExpiry">Validade (MM/AA)</Label>
-              <Input id="cardExpiry" placeholder="MM/AA" {...form.register('cardExpiry')} />
-              {form.formState.errors.cardExpiry && <p className="text-sm text-destructive">{form.formState.errors.cardExpiry.message}</p>}
+          <RadioGroup
+            defaultValue="credit"
+            className="grid grid-cols-2 gap-4"
+            onValueChange={(value: 'credit' | 'pix') => {
+                setPaymentMethod(value);
+                form.setValue('paymentMethod', value);
+            }}
+            {...form.register('paymentMethod')}
+          >
+            <Label htmlFor="credit" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+              <RadioGroupItem value="credit" id="credit" className="sr-only" />
+              <CreditCard className="mb-3 h-6 w-6" />
+              Cartão de Crédito
+            </Label>
+            <Label htmlFor="pix" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+              <RadioGroupItem value="pix" id="pix" className="sr-only" />
+              <QrCode className="mb-3 h-6 w-6" />
+              Pix
+            </Label>
+          </RadioGroup>
+
+          {paymentMethod === 'credit' && (
+            <div className="space-y-4 rounded-md border p-4">
+                <div className="space-y-2">
+                    <Label htmlFor="cardNumber">Número do Cartão</Label>
+                    <Input id="cardNumber" placeholder="0000 0000 0000 0000" {...form.register('cardNumber')} />
+                    {form.formState.errors.cardNumber && <p className="text-sm text-destructive">{form.formState.errors.cardNumber.message}</p>}
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                    <Label htmlFor="cardExpiry">Validade (MM/AA)</Label>
+                    <Input id="cardExpiry" placeholder="MM/AA" {...form.register('cardExpiry')} />
+                    {form.formState.errors.cardExpiry && <p className="text-sm text-destructive">{form.formState.errors.cardExpiry.message}</p>}
+                    </div>
+                    <div className="space-y-2">
+                    <Label htmlFor="cardCVC">CVC</Label>
+                    <Input id="cardCVC" {...form.register('cardCVC')} />
+                    {form.formState.errors.cardCVC && <p className="text-sm text-destructive">{form.formState.errors.cardCVC.message}</p>}
+                    </div>
+                </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="cardCVC">CVC</Label>
-              <Input id="cardCVC" {...form.register('cardCVC')} />
-              {form.formState.errors.cardCVC && <p className="text-sm text-destructive">{form.formState.errors.cardCVC.message}</p>}
+          )}
+           {paymentMethod === 'pix' && (
+            <div className="space-y-4 rounded-md border p-4 text-center">
+                <p className="font-semibold">Pagamento com Pix</p>
+                <div className="flex justify-center">
+                    <QrCode className="h-32 w-32" />
+                </div>
+                <p className="text-sm text-muted-foreground">Escaneie o QR Code para pagar. O pedido será confirmado após a aprovação do pagamento.</p>
             </div>
-          </div>
+          )}
         </div>
         
         <SubmitButton />

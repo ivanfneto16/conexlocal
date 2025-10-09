@@ -13,10 +13,21 @@ const checkoutSchema = z.object({
   name: z.string().min(3, "Nome completo é obrigatório."),
   email: z.string().email("Email inválido."),
   address: addressSchema,
-  cardNumber: z.string().regex(/^\d{4} \d{4} \d{4} \d{4}$/, "Número do cartão inválido."),
-  cardExpiry: z.string().regex(/^\d{2}\/\d{2}$/, "Data de validade inválida."),
-  cardCVC: z.string().regex(/^\d{3,4}$/, "CVC inválido."),
+  paymentMethod: z.enum(['credit', 'pix']),
+  cardNumber: z.string().optional(),
+  cardExpiry: z.string().optional(),
+  cardCVC: z.string().optional(),
   discountCode: z.string().optional(),
+}).refine(data => {
+    if (data.paymentMethod === 'credit') {
+        return data.cardNumber && data.cardNumber.length >= 16 &&
+               data.cardExpiry && /^\d{2}\/\d{2}$/.test(data.cardExpiry) &&
+               data.cardCVC && /^\d{3,4}$/.test(data.cardCVC);
+    }
+    return true;
+}, {
+    message: "Detalhes do cartão de crédito são obrigatórios e devem ser válidos.",
+    path: ["cardNumber"], 
 });
 
 export async function processCheckout(prevState: any, formData: FormData) {
@@ -29,6 +40,7 @@ export async function processCheckout(prevState: any, formData: FormData) {
       state: formData.get('address.state'),
       zip: formData.get('address.zip'),
     },
+    paymentMethod: formData.get('paymentMethod'),
     cardNumber: formData.get('cardNumber'),
     cardExpiry: formData.get('cardExpiry'),
     cardCVC: formData.get('cardCVC'),
@@ -47,7 +59,7 @@ export async function processCheckout(prevState: any, formData: FormData) {
   // Simulate payment processing
   await new Promise(resolve => setTimeout(resolve, 1500));
 
-  console.log("Checkout successful for:", validatedFields.data.email);
+  console.log("Checkout successful for:", validatedFields.data.email, "with method:", validatedFields.data.paymentMethod);
 
   // In a real app, you would save the order to the database here.
 
