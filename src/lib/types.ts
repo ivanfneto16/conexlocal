@@ -31,7 +31,7 @@ export type Order = {
   customerName: string;
   items: CartItem[];
   total: number;
-  status: 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
+  status: 'Pendente' | 'Processando' | 'Enviado' | 'Entregue' | 'Cancelado';
   date: string;
   shippingAddress: string;
 };

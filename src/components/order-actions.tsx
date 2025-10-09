@@ -19,7 +19,7 @@ interface OrderActionsProps {
   onStatusChange: (orderId: string, newStatus: Order['status']) => void;
 }
 
-const allStatuses: Order['status'][] = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+const allStatuses: Order['status'][] = ['Pendente', 'Processando', 'Enviado', 'Entregue', 'Cancelado'];
 
 export default function OrderActions({ orderId, currentStatus, onStatusChange }: OrderActionsProps) {
   const { toast } = useToast();

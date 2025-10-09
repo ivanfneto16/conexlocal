@@ -92,7 +92,7 @@ export const orders: Order[] = [
         { id: '3', name: 'Grãos de Café Especial', price: 35.00, quantity: 1, image: 'https://picsum.photos/seed/103/600/400' }
       ],
       total: 125.00,
-      status: 'Delivered',
+      status: 'Entregue',
       date: '2023-11-10',
       shippingAddress: 'Rua das Flores, 123, São Paulo, SP'
     },
@@ -103,7 +103,7 @@ export const orders: Order[] = [
         { id: '2', name: 'Camiseta de Algodão Orgânico', price: 89.90, quantity: 1, image: 'https://picsum.photos/seed/102/600/400' }
       ],
       total: 89.90,
-      status: 'Shipped',
+      status: 'Enviado',
       date: '2023-11-12',
       shippingAddress: 'Avenida Principal, 456, Rio de Janeiro, RJ'
     },
@@ -114,7 +114,7 @@ export const orders: Order[] = [
         { id: '5', name: 'Vela Aromática de Soja', price: 59.90, quantity: 3, image: 'https://picsum.photos/seed/105/600/400' }
       ],
       total: 179.70,
-      status: 'Processing',
+      status: 'Processando',
       date: '2023-11-14',
       shippingAddress: 'Praça da Liberdade, 789, Belo Horizonte, MG'
     },
@@ -126,7 +126,7 @@ export const orders: Order[] = [
         { id: '6', name: 'Barra de Chocolate Gourmet', price: 22.00, quantity: 5, image: 'https://picsum.photos/seed/106/600/400' }
       ],
       total: 185.00,
-      status: 'Pending',
+      status: 'Pendente',
       date: '2023-11-15',
       shippingAddress: 'Travessa dos Artistas, 321, Salvador, BA'
     }
