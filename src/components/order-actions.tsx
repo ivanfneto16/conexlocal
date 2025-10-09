@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,18 +16,18 @@ import type { Order } from '@/lib/types';
 interface OrderActionsProps {
   orderId: string;
   currentStatus: Order['status'];
+  onStatusChange: (orderId: string, newStatus: Order['status']) => void;
 }
 
 const allStatuses: Order['status'][] = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
 
-export default function OrderActions({ orderId, currentStatus }: OrderActionsProps) {
-  const [status, setStatus] = useState(currentStatus);
+export default function OrderActions({ orderId, currentStatus, onStatusChange }: OrderActionsProps) {
   const { toast } = useToast();
 
   const handleStatusChange = (newStatus: Order['status']) => {
     // In a real app, you would make an API call to update the order status.
-    // For this demo, we'll just update the local state and show a toast.
-    setStatus(newStatus);
+    // For this demo, we call the passed-in function to update the parent state.
+    onStatusChange(orderId, newStatus);
     toast({
       title: "Status do Pedido Atualizado",
       description: `O pedido ${orderId} foi atualizado para "${newStatus}".`,
@@ -50,7 +49,7 @@ export default function OrderActions({ orderId, currentStatus }: OrderActionsPro
           <DropdownMenuItem
             key={s}
             onClick={() => handleStatusChange(s)}
-            disabled={s === status}
+            disabled={s === currentStatus}
           >
             {s}
           </DropdownMenuItem>
