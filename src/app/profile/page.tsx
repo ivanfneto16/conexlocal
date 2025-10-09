@@ -101,7 +101,7 @@ export default function ProfilePage() {
           <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-4">
               <div className="flex items-center gap-6">
                   <Avatar className="h-28 w-28 border-4 border-primary">
-                      <AvatarImage src={userProfile?.profilePictureUrl || user.photoURL || undefined} />
+                      <AvatarImage src={userProfile?.profilePictureUrl || user.photoURL || 'https://i.ibb.co/7j3c4kX/profile-pic.gif'} />
                       <AvatarFallback className="text-4xl">
                           {userAccount?.firstName?.charAt(0)}
                           {userAccount?.lastName?.charAt(0)}
