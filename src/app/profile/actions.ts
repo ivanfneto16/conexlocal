@@ -1,0 +1,73 @@
+"use server";
+
+import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
+import { doc } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
+import { initializeFirebase } from '@/firebase';
+import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+
+const profileUpdateSchema = z.object({
+  profileId: z.string().min(1),
+  userAccountId: z.string().min(1),
+  firstName: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
+  lastName: z.string().min(2, "O sobrenome deve ter pelo menos 2 caracteres."),
+  bio: z.string().max(200, "A biografia não pode exceder 200 caracteres.").optional(),
+  location: z.string().max(50, "A localização não pode exceder 50 caracteres.").optional(),
+});
+
+
+export async function updateUserProfile(prevState: any, formData: FormData) {
+  const validatedFields = profileUpdateSchema.safeParse({
+    profileId: formData.get('profileId'),
+    userAccountId: formData.get('userAccountId'),
+    firstName: formData.get('firstName'),
+    lastName: formData.get('lastName'),
+    bio: formData.get('bio'),
+    location: formData.get('location'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Erro: Por favor, corrija os campos e tente novamente.',
+    };
+  }
+
+  const { profileId, userAccountId, firstName, lastName, bio, location } = validatedFields.data;
+
+  try {
+    const { firestore } = initializeFirebase();
+    
+    // Update userAccount
+    const userAccountRef = doc(firestore, 'userAccounts', userAccountId);
+    const userAccountData = {
+      firstName,
+      lastName,
+    };
+    updateDocumentNonBlocking(userAccountRef, userAccountData);
+    
+    // Update userProfile
+    const userProfileRef = doc(firestore, 'userProfiles', profileId);
+    const userProfileData = {
+      bio: bio || '',
+      location: location || '',
+    };
+    updateDocumentNonBlocking(userProfileRef, userProfileData);
+
+    revalidatePath('/profile');
+    return {
+      message: 'Perfil atualizado com sucesso!',
+      errors: {},
+      success: true,
+    };
+
+  } catch (error) {
+    console.error("Error updating profile:", error);
+    return {
+      message: 'Ocorreu um erro ao atualizar o perfil. Tente novamente.',
+      errors: {},
+      success: false,
+    }
+  }
+}
