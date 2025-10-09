@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useAuth } from '@/firebase';
-import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -36,7 +36,7 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
@@ -49,7 +49,7 @@ export default function LoginPage() {
 
   const onSubmit: SubmitHandler<LoginFormData> = async data => {
     try {
-      initiateEmailSignIn(auth, data.email, data.password);
+      await signInWithEmailAndPassword(auth, data.email, data.password);
       toast({
         title: 'Login bem-sucedido!',
         description: 'Você será redirecionado em breve.',
@@ -57,10 +57,13 @@ export default function LoginPage() {
       router.push('/profile');
     } catch (error: any) {
       console.error('Login error', error);
+      let description = 'Ocorreu um erro. Tente novamente.';
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+        description = 'Email ou senha inválidos. Por favor, verifique e tente novamente.';
+      }
       toast({
         title: 'Erro de Login',
-        description:
-          error.message || 'Ocorreu um erro. Tente novamente.',
+        description,
         variant: 'destructive',
       });
     }
@@ -92,6 +95,7 @@ export default function LoginPage() {
                 type="email"
                 placeholder="seu@email.com"
                 {...register('email')}
+                disabled={isSubmitting}
               />
               {errors.email && (
                 <p className="text-sm text-destructive">{errors.email.message}</p>
@@ -104,6 +108,7 @@ export default function LoginPage() {
                 type="password"
                 placeholder="Sua senha"
                 {...register('password')}
+                disabled={isSubmitting}
               />
               {errors.password && (
                 <p className="text-sm text-destructive">
@@ -111,8 +116,8 @@ export default function LoginPage() {
                 </p>
               )}
             </div>
-            <Button type="submit" className="w-full">
-              Entrar
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? 'Entrando...' : 'Entrar'}
             </Button>
           </form>
           <div className="mt-6 text-center text-sm">
