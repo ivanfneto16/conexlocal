@@ -64,6 +64,10 @@
         "location": {
           "type": "string",
           "description": "User's location (e.g., city, region)."
+        },
+        "phone": {
+          "type": "string",
+          "description": "User's phone number."
         }
       },
       "required": [

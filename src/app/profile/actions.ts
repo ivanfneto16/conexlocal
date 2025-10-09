@@ -3,12 +3,8 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { doc } from 'firebase/firestore';
-import { getFirestore } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
 const profileUpdateSchema = z.object({
   profileId: z.string().min(1),
@@ -17,6 +13,7 @@ const profileUpdateSchema = z.object({
   lastName: z.string().min(2, "O sobrenome deve ter pelo menos 2 caracteres."),
   bio: z.string().max(200, "A biografia não pode exceder 200 caracteres.").optional(),
   location: z.string().max(50, "A localização não pode exceder 50 caracteres.").optional(),
+  phone: z.string().max(20, "O telefone não pode exceder 20 caracteres.").optional(),
   profilePicture: z.string().optional(),
 });
 
@@ -29,6 +26,7 @@ export async function updateUserProfile(prevState: any, formData: FormData) {
     lastName: formData.get('lastName'),
     bio: formData.get('bio'),
     location: formData.get('location'),
+    phone: formData.get('phone'),
     profilePicture: formData.get('profilePicture'),
   });
 
@@ -39,7 +37,7 @@ export async function updateUserProfile(prevState: any, formData: FormData) {
     };
   }
 
-  const { profileId, userAccountId, firstName, lastName, bio, location, profilePicture } = validatedFields.data;
+  const { profileId, userAccountId, firstName, lastName, bio, location, phone, profilePicture } = validatedFields.data;
 
   try {
     const { firestore } = initializeFirebase();
@@ -54,9 +52,10 @@ export async function updateUserProfile(prevState: any, formData: FormData) {
     
     // Update userProfile
     const userProfileRef = doc(firestore, 'userProfiles', profileId);
-    const userProfileData: { bio: string; location: string; profilePictureUrl?: string } = {
+    const userProfileData: { bio: string; location: string; phone: string; profilePictureUrl?: string } = {
       bio: bio || '',
       location: location || '',
+      phone: phone || '',
     };
     
     if (profilePicture) {

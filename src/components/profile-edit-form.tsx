@@ -5,7 +5,6 @@ import { useFormState, useFormStatus } from 'react-dom';
 import { useEffect, useState, useRef } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Image from 'next/image';
 import { updateUserProfile } from '@/app/profile/actions';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -15,14 +14,12 @@ import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { User } from 'lucide-react';
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-
 const profileUpdateSchema = z.object({
   firstName: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
   lastName: z.string().min(2, "O sobrenome deve ter pelo menos 2 caracteres."),
   bio: z.string().max(200, "A biografia não pode exceder 200 caracteres.").optional(),
   location: z.string().max(50, "A localização não pode exceder 50 caracteres.").optional(),
+  phone: z.string().max(20, "O telefone não pode exceder 20 caracteres.").optional(),
   profilePicture: z.any().optional(),
 });
 
@@ -41,6 +38,7 @@ type UserProfile = {
   bio: string;
   profilePictureUrl: string;
   location: string;
+  phone: string;
 }
 
 interface ProfileEditFormProps {
@@ -70,6 +68,7 @@ export default function ProfileEditForm({ userAccount, userProfile, onSuccess }:
       lastName: userAccount?.lastName || '',
       bio: userProfile?.bio || '',
       location: userProfile?.location || '',
+      phone: userProfile?.phone || '',
     },
   });
 
@@ -87,14 +86,6 @@ export default function ProfileEditForm({ userAccount, userProfile, onSuccess }:
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      if (file.size > MAX_FILE_SIZE) {
-        toast({ title: "Erro", description: "A imagem não pode ter mais que 5MB.", variant: "destructive" });
-        return;
-      }
-      if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-        toast({ title: "Erro", description: "Formato de imagem inválido. Use JPG, PNG ou WEBP.", variant: "destructive" });
-        return;
-      }
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImage(reader.result as string);
@@ -133,7 +124,7 @@ export default function ProfileEditForm({ userAccount, userProfile, onSuccess }:
                   ref={hiddenPictureInputRef}
                   onChange={handleImageChange}
                   className="hidden"
-                  accept={ACCEPTED_IMAGE_TYPES.join(',')}
+                  accept="image/jpeg,image/png,image/webp"
               />
             </div>
         </div>
@@ -150,12 +141,20 @@ export default function ProfileEditForm({ userAccount, userProfile, onSuccess }:
                 {form.formState.errors.lastName && <p className="text-sm text-destructive">{form.formState.errors.lastName.message}</p>}
             </div>
         </div>
-
-        <div className="space-y-2">
-            <Label htmlFor="location">Localização</Label>
-            <Input id="location" placeholder="Ex: São Paulo, SP" {...form.register('location')} />
-            {form.formState.errors.location && <p className="text-sm text-destructive">{form.formState.errors.location.message}</p>}
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="space-y-2">
+                <Label htmlFor="location">Localização</Label>
+                <Input id="location" placeholder="Ex: São Paulo, SP" {...form.register('location')} />
+                {form.formState.errors.location && <p className="text-sm text-destructive">{form.formState.errors.location.message}</p>}
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="phone">Telefone</Label>
+                <Input id="phone" placeholder="(11) 99999-9999" {...form.register('phone')} />
+                {form.formState.errors.phone && <p className="text-sm text-destructive">{form.formState.errors.phone.message}</p>}
+            </div>
         </div>
+
 
         <div className="space-y-2">
             <Label htmlFor="bio">Sobre você</Label>

@@ -10,7 +10,7 @@ import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { signOut } from 'firebase/auth';
-import { User, Edit3, MapPin, BookOpen, ShoppingBag } from 'lucide-react';
+import { User, Edit3, MapPin, BookOpen, ShoppingBag, Phone } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { orders } from '@/lib/data';
 import OrderStatusBadge from '@/components/order-status-badge';
@@ -29,6 +29,7 @@ type UserProfile = {
   bio: string;
   profilePictureUrl: string;
   location: string;
+  phone: string;
 }
 
 export default function ProfilePage() {
@@ -139,6 +140,13 @@ export default function ProfilePage() {
                             <div>
                                 <h3 className="font-semibold">Localização</h3>
                                 <p className="text-muted-foreground">{userProfile?.location || 'Não informado'}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-4">
+                            <Phone className="h-6 w-6 text-muted-foreground mt-1" />
+                            <div>
+                                <h3 className="font-semibold">Telefone</h3>
+                                <p className="text-muted-foreground">{userProfile?.phone || 'Não informado'}</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-4 col-span-full">
