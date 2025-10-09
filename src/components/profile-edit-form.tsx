@@ -2,21 +2,28 @@
 
 import { useForm } from 'react-hook-form';
 import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
+import Image from 'next/image';
 import { updateUserProfile } from '@/app/profile/actions';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { User } from 'lucide-react';
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
 const profileUpdateSchema = z.object({
   firstName: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
   lastName: z.string().min(2, "O sobrenome deve ter pelo menos 2 caracteres."),
   bio: z.string().max(200, "A biografia não pode exceder 200 caracteres.").optional(),
   location: z.string().max(50, "A localização não pode exceder 50 caracteres.").optional(),
+  profilePicture: z.any().optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileUpdateSchema>;
@@ -53,7 +60,9 @@ function SubmitButton() {
 
 export default function ProfileEditForm({ userAccount, userProfile, onSuccess }: ProfileEditFormProps) {
   const { toast } = useToast();
-  
+  const [previewImage, setPreviewImage] = useState<string | null>(userProfile?.profilePictureUrl || null);
+  const hiddenPictureInputRef = useRef<HTMLInputElement>(null);
+
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileUpdateSchema),
     defaultValues: {
@@ -70,10 +79,30 @@ export default function ProfileEditForm({ userAccount, userProfile, onSuccess }:
     if (state.success) {
       toast({ title: "Sucesso!", description: state.message });
       onSuccess();
-    } else if (state.message && state.errors) {
+    } else if (state.message && state.errors && Object.keys(state.errors).length > 0) {
       toast({ title: "Erro na Atualização", description: state.message, variant: 'destructive' });
     }
   }, [state, onSuccess, toast]);
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > MAX_FILE_SIZE) {
+        toast({ title: "Erro", description: "A imagem não pode ter mais que 5MB.", variant: "destructive" });
+        return;
+      }
+      if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+        toast({ title: "Erro", description: "Formato de imagem inválido. Use JPG, PNG ou WEBP.", variant: "destructive" });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreviewImage(reader.result as string);
+        form.setValue('profilePicture', reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   if (!userAccount || !userProfile) return null;
 
@@ -81,6 +110,33 @@ export default function ProfileEditForm({ userAccount, userProfile, onSuccess }:
     <form action={formAction} className="space-y-6">
         <input type="hidden" name="profileId" value={userProfile.id} />
         <input type="hidden" name="userAccountId" value={userAccount.id} />
+        <input type="hidden" {...form.register('profilePicture')} />
+
+        <div className="flex items-center gap-4">
+            <Avatar className="h-24 w-24 border-2 border-primary">
+                {previewImage ? (
+                  <AvatarImage src={previewImage} alt="Pré-visualização da imagem de perfil" />
+                ) : (
+                  <AvatarImage src={userProfile.profilePictureUrl} alt="Imagem de perfil" />
+                )}
+                <AvatarFallback className="text-4xl">
+                    <User className="h-10 w-10" />
+                </AvatarFallback>
+            </Avatar>
+            <div>
+              <Button type="button" variant="outline" onClick={() => hiddenPictureInputRef.current?.click()}>
+                  Mudar Foto
+              </Button>
+              <p className="text-xs text-muted-foreground mt-2">JPG, PNG, ou WEBP. Máx 5MB.</p>
+              <input 
+                  type="file" 
+                  ref={hiddenPictureInputRef}
+                  onChange={handleImageChange}
+                  className="hidden"
+                  accept={ACCEPTED_IMAGE_TYPES.join(',')}
+              />
+            </div>
+        </div>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
