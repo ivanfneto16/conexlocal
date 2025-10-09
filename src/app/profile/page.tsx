@@ -10,7 +10,7 @@ import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { signOut } from 'firebase/auth';
-import { User, Edit3, MapPin, BookOpen, Phone } from 'lucide-react';
+import { User, Edit3, MapPin, BookOpen, Phone, ShoppingBag } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { orders } from '@/lib/data';
 import OrderStatusBadge from '@/components/order-status-badge';
