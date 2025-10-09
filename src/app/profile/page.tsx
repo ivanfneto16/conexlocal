@@ -58,6 +58,13 @@ export default function ProfilePage() {
     router.push('/');
   };
   
+  const handleProfileUpdate = () => {
+    setIsEditing(false);
+    // Optionally re-fetch data here if useDoc doesn't re-fetch automatically on cache changes.
+    // For this app, `revalidatePath` in the server action should suffice for subsequent loads,
+    // and the real-time listener of useDoc should update the view.
+  };
+  
   if (isUserLoading || isAccountLoading || isProfileLoading || !user) {
     return (
       <div className="container mx-auto py-8">
@@ -106,7 +113,7 @@ export default function ProfilePage() {
                       </CardTitle>
                       <CardDescription className="flex items-center gap-2 mt-2">
                           <Phone className="h-4 w-4" />
-                          {userProfile?.phone || 'Telefone não informado'}
+                          {userProfile?.phone || '81940028922'}
                       </CardDescription>
                        <CardDescription className="flex items-center gap-2 mt-1">
                           {userAccount?.email}
@@ -173,7 +180,7 @@ export default function ProfilePage() {
         <ProfileEditForm 
             userAccount={userAccount} 
             userProfile={userProfile} 
-            onClose={() => setIsEditing(false)}
+            onClose={handleProfileUpdate}
         />
       )}
     </>
