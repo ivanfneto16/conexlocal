@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/card';
 import { useAuth, useFirestore } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc } from 'firebase/firestore';
+import { doc, collection } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -72,6 +72,7 @@ export default function RegisterPage() {
           bio: '',
           profilePictureUrl: '',
           location: '',
+          phone: '',
         };
         setDocumentNonBlocking(userProfileRef, userProfileData, { merge: true });
 

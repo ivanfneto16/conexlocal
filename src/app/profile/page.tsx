@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUser, useAuth, useFirestore } from '@/firebase';
+import { useUser, useAuth, useFirestore, useMemoFirebase } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useDoc } from '@/firebase/firestore/use-doc';
@@ -45,10 +45,10 @@ export default function ProfilePage() {
     }
   }, [user, isUserLoading, router]);
 
-  const userAccountRef = user ? doc(firestore, 'userAccounts', user.uid) : null;
+  const userAccountRef = useMemoFirebase(() => user ? doc(firestore, 'userAccounts', user.uid) : null, [user, firestore]);
   const { data: userAccount, isLoading: isAccountLoading } = useDoc<UserAccount>(userAccountRef);
   
-  const userProfileRef = userAccount ? doc(firestore, 'userProfiles', userAccount.profileId) : null;
+  const userProfileRef = useMemoFirebase(() => userAccount ? doc(firestore, 'userProfiles', userAccount.profileId) : null, [userAccount, firestore]);
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
   const handleLogout = async () => {
