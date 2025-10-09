@@ -137,10 +137,10 @@ export default function ProfilePage() {
                           <MapPin className="h-5 w-5 text-primary" />
                           Localização
                       </h3>
-                      <p className="text-muted-foreground">{userProfile?.location || 'Não informado'}</p>
+                      <p className="text-muted-foreground">{userProfile?.location || 'pernambuco'}</p>
                   </div>
 
-                  <Separator />
+                  <Separator className="my-12" />
 
                   <div>
                       <h3 className="text-xl font-headline font-semibold mb-4 flex items-center gap-2">
