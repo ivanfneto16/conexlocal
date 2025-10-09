@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { doc } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
-import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { getAuth } from 'firebase/auth';
 
 const profileUpdateSchema = z.object({
@@ -79,56 +79,5 @@ export async function updateUserProfile(prevState: any, formData: FormData) {
       errors: {},
       success: false,
     }
-  }
-}
-
-const deleteProfileSchema = z.object({
-  userAccountId: z.string().min(1, 'ID do usuário é obrigatório.'),
-  profileId: z.string().min(1, 'ID do perfil é obrigatório.'),
-});
-
-export async function deleteUserProfile(prevState: any, formData: FormData) {
-  const validatedFields = deleteProfileSchema.safeParse({
-    userAccountId: formData.get('userAccountId'),
-    profileId: formData.get('profileId'),
-  });
-
-  if (!validatedFields.success) {
-    return {
-      success: false,
-      message: 'Erro: IDs de usuário e perfil são obrigatórios.',
-      errors: validatedFields.error.flatten().fieldErrors,
-    };
-  }
-
-  const { userAccountId, profileId } = validatedFields.data;
-
-  try {
-    const { firestore } = initializeFirebase();
-    
-    const userAccountRef = doc(firestore, 'userAccounts', userAccountId);
-    const userProfileRef = doc(firestore, 'userProfiles', profileId);
-    
-    // Non-blocking deletions
-    deleteDocumentNonBlocking(userAccountRef);
-    deleteDocumentNonBlocking(userProfileRef);
-    
-    // This part runs on the server and needs a separate auth instance.
-    // However, for client-side initiated actions, deleting the client user is preferred.
-    // The client should handle the final user deletion from auth.
-
-    revalidatePath('/'); // Revalidate home page after deletion
-    
-    return {
-      success: true,
-      message: 'Seu perfil foi excluído com sucesso.',
-    };
-  } catch (error) {
-    console.error("Error deleting profile:", error);
-    return {
-      success: false,
-      message: 'Ocorreu um erro ao excluir o perfil. Tente novamente.',
-      errors: {},
-    };
   }
 }
