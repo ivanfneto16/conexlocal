@@ -1,6 +1,9 @@
+import Link from 'next/link';
 import ProductGrid from '@/components/product-grid';
 import { products } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 
 export default function Home() {
   const productsWithImages = products.map(product => {
@@ -13,15 +16,33 @@ export default function Home() {
   });
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <section className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight">Descubra o Comércio Local</h1>
-        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-          Produtos únicos e de qualidade, feitos por vendedores da sua comunidade.
-        </p>
+    <>
+      <section className="bg-card border-b">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 text-center">
+            <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight">
+              Apoie o Comércio Local
+            </h1>
+            <p className="mt-6 max-w-2xl mx-auto text-lg text-muted-foreground">
+              Encontre produtos únicos e de alta qualidade, feitos com paixão por vendedores da sua comunidade. Faça a diferença a cada compra.
+            </p>
+            <div className="mt-8 flex justify-center gap-4">
+               <Button size="lg" asChild>
+                 <Link href="#featured-products">Ver Produtos</Link>
+               </Button>
+               <Button size="lg" variant="outline" asChild>
+                  <Link href="/register">Seja um Vendedor</Link>
+               </Button>
+            </div>
+        </div>
       </section>
-      
-      <ProductGrid products={productsWithImages} />
-    </div>
+
+      <div id="featured-products" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl font-bold font-headline">Produtos em Destaque</h2>
+          <p className="mt-2 text-muted-foreground">Uma seleção especial do que o nosso comércio local tem a oferecer.</p>
+        </div>
+        <ProductGrid products={productsWithImages} />
+      </div>
+    </>
   );
 }
