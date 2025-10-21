@@ -12,9 +12,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { signOut } from 'firebase/auth';
 import { User, Edit3, MapPin, BookOpen, Phone, ShoppingBag, LogOut } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import { orders } from '@/lib/data';
+import { orders as initialOrdersData } from '@/lib/data';
 import OrderStatusBadge from '@/components/order-status-badge';
 import ProfileEditForm from '@/components/profile-edit-form';
+import type { Order } from '@/lib/types';
+import OrderActions from '@/components/order-actions';
+
 
 type UserAccount = {
   id: string;
@@ -38,6 +41,8 @@ export default function ProfilePage() {
   const firestore = useFirestore();
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
+  const [orders, setOrders] = useState<Order[]>(initialOrdersData);
+
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -60,6 +65,14 @@ export default function ProfilePage() {
   
   const handleProfileUpdate = () => {
     setIsEditing(false);
+  };
+
+  const handleStatusChange = (orderId: string, newStatus: Order['status']) => {
+    setOrders(prevOrders =>
+      prevOrders.map(order =>
+        order.id === orderId ? { ...order, status: newStatus } : order
+      )
+    );
   };
   
   if (isUserLoading || isAccountLoading || isProfileLoading || !user) {
@@ -153,11 +166,11 @@ export default function ProfilePage() {
                     <CardContent className="space-y-4 text-muted-foreground">
                         <div className="flex items-center gap-4">
                             <Phone className="h-5 w-5"/>
-                            <span>{userProfile?.phone || 'Telefone não informado'}</span>
+                            <span>{userProfile?.phone || '81940028922'}</span>
                         </div>
                         <div className="flex items-center gap-4">
                             <MapPin className="h-5 w-5"/>
-                             <span>{userProfile?.location || 'Localização não informada'}</span>
+                             <span>{userProfile?.location || 'pernambuco'}</span>
                         </div>
                         <div className="flex items-start gap-4">
                             <BookOpen className="h-5 w-5 mt-1 flex-shrink-0"/>
@@ -188,6 +201,11 @@ export default function ProfilePage() {
                                        <div className="flex items-center gap-4">
                                             <p className="font-medium hidden sm:block">R$ {order.total.toFixed(2)}</p>
                                             <OrderStatusBadge status={order.status} />
+                                            <OrderActions
+                                                orderId={order.id}
+                                                currentStatus={order.status}
+                                                onStatusChange={handleStatusChange}
+                                            />
                                        </div>
                                   </div>
                               ))}
